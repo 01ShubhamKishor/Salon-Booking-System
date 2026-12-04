@@ -1,0 +1,32 @@
+server:
+  port: 8050
+
+spring:
+  application:
+    name: Makeover
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/makeover?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 2023
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# ✅ Cloudinary - Photo Hamesha Ke Liye Yahi Rahegi
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:df3vplem}
+  api-key: ${CLOUDINARY_API_KEY:595978972246413}
+  api-secret: ${CLOUDINARY_API_SECRET:iH0jyOSR61qKhZ9alCRKEJDqZvU}

@@ -1,0 +1,20 @@
+# Frontend - React / Node
+node_modules/
+dist/
+build/
+.env
+.env.local
+
+# Backend - Spring Boot / Java
+target/
+*.class
+*.jar
+*.war
+*.log
+
+# IDE / System
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
