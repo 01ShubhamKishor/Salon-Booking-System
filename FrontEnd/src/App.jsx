@@ -13,7 +13,6 @@ import BookingForm from "./HomePage/BookingForm";
 import Reviews from "./HomePage/Reviews";
 import Footer from "./HomePage/Footer";
 import DeleteModal from "./HomePage/DeleteModal";
-import { REVIEWS } from "./HomePage/Constants";
 
 function ViewBookingPage({ booking, onBack }) {
   if (!booking) return null;
