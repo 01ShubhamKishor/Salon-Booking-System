@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
 
 export default function EditBookingPage({
   editBooking,
@@ -11,14 +11,22 @@ export default function EditBookingPage({
   if (!editBooking) return null;
   return (
     <div className="max-w-md mx-auto mt-6 bg-white rounded-3xl p-6 shadow-xl space-y-3">
-      <button
-        type="button"
-        onClick={onBack}
-        className="text-sm font-bold flex items-center gap-1"
-      >
-        <FontAwesomeIcon icon={faArrowLeft} /> Back to Dashboard
-      </button>
-      <h3 className="font-heading text-2xl font-bold">Edit Booking</h3>
+      {/* ✅ Profile div jaisa header - Left me Title, Right me X */}
+      <div className="flex justify-between gap-2 items-center">
+        <h3 className="font-heading text-2xl font-bold">Edit Booking</h3>
+
+        {/* ✅ Back ki jagah X - wahi kaam karega */}
+        <button
+          type="button"
+          onClick={onBack}
+          className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center shrink-0 cursor-pointer hover:bg-gray-200 active:scale-95 transition"
+        >
+          <FontAwesomeIcon icon={faXmark} className="text-gray-700 text-sm" />
+        </button>
+      </div>
+
+      {/* ❌ Upar wala "Back to Dashboard" wala button HATA DIYA */}
+
       <input
         className="w-full p-3.5 bg-[#FAF6F0] border rounded-xl"
         value={editBooking.customerName}

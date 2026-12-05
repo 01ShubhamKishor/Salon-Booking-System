@@ -28,6 +28,7 @@ export default function ServicesTab() {
   const [editId, setEditId] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [sSearch, setSSearch] = useState("");
   const [filter, setFilter] = useState("ALL");
   const [deleteService, setDeleteService] = useState(null);
@@ -90,16 +91,67 @@ export default function ServicesTab() {
     reset();
   };
 
+  // ✅ Image select karte hi upload + loader - CategoryTab jaisa
+  const handleImageUpload = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setSFile(f);
+    setSPreview(URL.createObjectURL(f));
+    setUploading(true);
+    try {
+      const res = await bookingApi.uploadImage(f);
+      const findUrl = (obj) => {
+        if (!obj) return null;
+        if (typeof obj === "string" && obj.startsWith("http")) return obj;
+        if (typeof obj === "object") {
+          if (obj.url) return obj.url;
+          if (obj.secure_url) return obj.secure_url;
+          if (obj.imageUrl) return obj.imageUrl;
+          if (obj.imgUrl) return obj.imgUrl;
+          if (obj.image && typeof obj.image === "string") return obj.image;
+          if (obj.data) {
+            const fromData = findUrl(obj.data);
+            if (fromData) return fromData;
+          }
+          for (const key of Object.keys(obj)) {
+            const val = obj[key];
+            if (typeof val === "string" && val.startsWith("http")) return val;
+            if (typeof val === "object") {
+              const found = findUrl(val);
+              if (found) return found;
+            }
+          }
+        }
+        return null;
+      };
+      const url = findUrl(res.data);
+      if (url) {
+        setSForm((prev) => ({ ...prev, image: url }));
+        toast.success("Photo upload ho gayi ✨");
+      }
+    } catch (err) {
+      console.log("UPLOAD ERROR:", err.response?.data || err);
+      toast.error(
+        "Photo upload nahi hui, phir bhi preview se kaam chal jayega",
+      );
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
   // ===== SAVE - PURA FIX =====
   const save = async (e) => {
     e.preventDefault();
     if (!sForm.name.trim()) return toast.error("Naam to likho");
     if (!sForm.price) return toast.error("Price to daalo");
     if (!sForm.categoryId) return toast.error("Category select karo!");
+    if (uploading) return toast.error("Photo upload ho rahi hai, thoda ruko");
     setLoading(true);
     try {
       let finalImage = sForm.image;
-      if (sFile) {
+      // Agar file hai aur abhi tak URL nahi aaya, toh dobara upload
+      if (sFile && !finalImage.startsWith("http")) {
         const res = await bookingApi.uploadImage(sFile);
         finalImage =
           res.data?.imgUrl ||
@@ -110,7 +162,6 @@ export default function ServicesTab() {
           finalImage;
       }
 
-      // SIRF ID BHEJ RAHE HAI - Naam, categoryId, categoryName kuch nahi
       const payload = {
         name: sForm.name.trim(),
         price: Number(sForm.price),
@@ -265,7 +316,7 @@ export default function ServicesTab() {
                   s.image ||
                   "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&q=80"
                 }
-                className="w-full h-[170px] object-cover"
+                className="w-full h-[140px] md:h-[170px] object-cover"
                 loading="lazy"
                 alt={s.name}
                 onError={(e) => {
@@ -499,7 +550,8 @@ export default function ServicesTab() {
                 Active? {sForm.active ? "Visible" : "Hidden"}
               </label>
 
-              <label className="block w-full p-3 bg-[#FAF6F0] rounded-2xl text-center cursor-pointer border-2 border-dashed border-[#E8DDD0] overflow-hidden">
+              {/* ✅ Image Upload Box - Loader ke saath */}
+              <label className="relative block w-full p-3 bg-[#FAF6F0] rounded-2xl text-center cursor-pointer border-2 border-dashed border-[#E8DDD0] overflow-hidden">
                 {sPreview ? (
                   <>
                     <img
@@ -507,7 +559,11 @@ export default function ServicesTab() {
                       className="w-1/2 h-auto mx-auto rounded-xl object-cover max-h-[180px]"
                     />
                     <p className="font-bold text-sm mt-2">
-                      {sFile ? sFile.name : "Change Image"}
+                      {uploading
+                        ? "Uploading..."
+                        : sFile
+                          ? sFile.name
+                          : "Change Image"}
                     </p>
                     <p className="text-[11px] text-gray-400">
                       Click to change image
@@ -525,13 +581,18 @@ export default function ServicesTab() {
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={(e) => {
-                    const f = e.target.files[0];
-                    setSFile(f);
-                    if (f) setSPreview(URL.createObjectURL(f));
-                  }}
+                  onChange={handleImageUpload}
                   className="hidden"
                 />
+
+                {/* ✅ LOADER - Jab tak image upload ho rahi hai */}
+                {uploading && (
+                  <div className="absolute inset-0 bg-white/80 backdrop-blur-[1px] flex flex-col items-center justify-center gap-2 z-10">
+                    <div className="w-10 h-10 border-[3px] border-gray-200 border-t-black rounded-full animate-spin" />
+                    <p className="text-sm font-bold">Uploading...</p>
+                    <p className="text-[11px] text-gray-400">Please wait</p>
+                  </div>
+                )}
               </label>
 
               <div className="flex gap-2 pt-1 sticky bottom-0 bg-white pb-1">
@@ -543,14 +604,21 @@ export default function ServicesTab() {
                   Cancel
                 </button>
                 <button
-                  disabled={loading}
-                  className="flex-[2] bg-black text-[#F5D67B] py-3 rounded-xl font-bold text-sm disabled:opacity-50"
+                  disabled={loading || uploading}
+                  className="flex-[2] bg-black text-[#F5D67B] py-3 rounded-xl font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {loading
-                    ? "Uploading..."
-                    : editId
-                      ? "Update Service"
-                      : "Add Service"}
+                  {uploading ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-[#F5D67B]/30 border-t-[#F5D67B] rounded-full animate-spin" />
+                      Uploading...
+                    </>
+                  ) : loading ? (
+                    "Saving..."
+                  ) : editId ? (
+                    "Update Service"
+                  ) : (
+                    "Add Service"
+                  )}
                 </button>
               </div>
             </form>

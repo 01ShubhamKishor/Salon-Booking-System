@@ -31,7 +31,6 @@ export default function CategoryTab() {
     load();
   }, []);
 
-  // Popup open ho toh background scroll band
   useEffect(() => {
     if (showForm) document.body.style.overflow = "hidden";
     else document.body.style.overflow = "";
@@ -52,7 +51,6 @@ export default function CategoryTab() {
     reset();
   };
 
-  // ======== IMAGE UPLOAD ========
   const handleImageUpload = async (e) => {
     const f = e.target.files?.[0];
     if (!f) return;
@@ -108,7 +106,6 @@ export default function CategoryTab() {
     setSaving(true);
     try {
       let finalImage = form.image;
-      // Agar file select ki hai aur abhi tak URL nahi aaya, toh dobara upload
       if (file && !finalImage.startsWith("http")) {
         try {
           const res = await bookingApi.uploadImage(file);
@@ -128,13 +125,10 @@ export default function CategoryTab() {
       };
 
       if (editId) {
-        // ===== BACKEND ME PUT /categories/{id} HAI HI NAHI, ISLIYE JUGAAD =====
-        // Pehle update try karo, agar 405 aaye toh delete + create karo
         try {
           await bookingApi.updateCategory(editId, payload);
         } catch (err) {
           if (err.response?.status === 405 || err.response?.status === 404) {
-            // Purani delete, nayi create - naam + image same rahegi, ID badal jayegi
             await bookingApi.deleteCategory(editId);
             await bookingApi.createCategory(payload);
           } else {
@@ -198,7 +192,6 @@ export default function CategoryTab() {
 
   return (
     <div className="mt-2 space-y-4">
-      {/* Top Stats - ServicesTab jaisa */}
       <div className="grid grid-cols-3 gap-2 md:gap-3">
         <div className="bg-white p-3 md:p-4 rounded-2xl shadow-sm text-center">
           <p className="text-[11px] text-gray-400 font-bold">TOTAL</p>
@@ -218,7 +211,6 @@ export default function CategoryTab() {
         </div>
       </div>
 
-      {/* Filter + Search + Add */}
       <div className="bg-white p-3 rounded-2xl shadow-sm flex flex-col md:flex-row gap-2">
         <div className="flex gap-1.5 flex-1">
           {["ALL", "ACTIVE", "INACTIVE"].map((f) => (
@@ -268,7 +260,7 @@ export default function CategoryTab() {
         </div>
       )}
 
-      {/* ===== CARDS - ServicesTab jaisa ===== */}
+      {/* ===== CARDS ===== */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {filtered.map((c) => (
           <div
@@ -284,7 +276,7 @@ export default function CategoryTab() {
                   "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&q=80"
                 }
                 alt={c.name}
-                className="w-full h-[120px] object-cover"
+                className="w-full h-[140px] md:h-[190px] object-cover"
                 loading="lazy"
                 onError={(e) => {
                   e.target.src =
@@ -300,7 +292,6 @@ export default function CategoryTab() {
                 <b className="text-white text-[14px] leading-tight block truncate">
                   {c.name}
                 </b>
-                <p className="text-white/70 text-[10px]">Tap to edit</p>
               </div>
             </div>
 
@@ -348,7 +339,6 @@ export default function CategoryTab() {
         ))}
       </div>
 
-      {/* POPUP - Add / Edit */}
       {showForm && (
         <div
           className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-4"
@@ -402,7 +392,8 @@ export default function CategoryTab() {
                 Active? {form.active ? "Visible" : "Hidden"}
               </label>
 
-              <label className="block w-full p-3 bg-[#FAF6F0] rounded-2xl text-center cursor-pointer border-2 border-dashed border-[#E8DDD0] overflow-hidden">
+              {/* ✅ Image Upload Box - Loader ke saath, URL input HATA DIYA */}
+              <label className="relative block w-full p-3 bg-[#FAF6F0] rounded-2xl text-center cursor-pointer border-2 border-dashed border-[#E8DDD0] overflow-hidden">
                 {preview || form.image ? (
                   <>
                     <img
@@ -431,14 +422,18 @@ export default function CategoryTab() {
                   onChange={handleImageUpload}
                   className="hidden"
                 />
+
+                {/* ✅ LOADER - Jab tak image upload ho rahi hai */}
+                {uploading && (
+                  <div className="absolute inset-0 bg-white/80 backdrop-blur-[1px] flex flex-col items-center justify-center gap-2 z-10">
+                    <div className="w-10 h-10 border-[3px] border-gray-200 border-t-black rounded-full animate-spin" />
+                    <p className="text-sm font-bold">Uploading...</p>
+                    <p className="text-[11px] text-gray-400">Please wait</p>
+                  </div>
+                )}
               </label>
 
-              <input
-                value={form.image}
-                onChange={(e) => setForm({ ...form, image: e.target.value })}
-                placeholder="Image URL - Auto aa jayega"
-                className="w-full p-3 bg-[#FAF6F0] rounded-xl outline-none text-xs"
-              />
+              {/* ❌ Image URL wala input HATA DIYA */}
 
               <div className="flex gap-2 pt-1 sticky bottom-0 bg-white pb-1">
                 <button
@@ -450,13 +445,20 @@ export default function CategoryTab() {
                 </button>
                 <button
                   disabled={saving || uploading}
-                  className="flex-[2] bg-black text-[#F5D67B] py-3 rounded-xl font-bold text-sm disabled:opacity-50"
+                  className="flex-[2] bg-black text-[#F5D67B] py-3 rounded-xl font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {saving
-                    ? "Saving..."
-                    : editId
-                      ? "Update Category"
-                      : "Add Category"}
+                  {uploading ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-[#F5D67B]/30 border-t-[#F5D67B] rounded-full animate-spin" />
+                      Uploading...
+                    </>
+                  ) : saving ? (
+                    "Saving..."
+                  ) : editId ? (
+                    "Update Category"
+                  ) : (
+                    "Add Category"
+                  )}
                 </button>
               </div>
             </form>
@@ -464,7 +466,6 @@ export default function CategoryTab() {
         </div>
       )}
 
-      {/* DELETE CONFIRM POPUP */}
       {deleteCat && (
         <div
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-4"

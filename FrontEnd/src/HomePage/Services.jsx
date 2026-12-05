@@ -22,6 +22,7 @@ export default function Services({
     s.category?.name ??
     (typeof s.category === "string" ? s.category : null);
 
+  // ===== FIX - selectedCategory ab hamesha ID hoga, "" matlab kuch select nahi =====
   const hasSelected =
     selectedCategory && selectedCategory !== "ALL" && selectedCategory !== "";
 
@@ -44,6 +45,7 @@ export default function Services({
   const selectedCatName = !hasSelected
     ? ""
     : categories.find((c) => String(c.id) === String(selectedCategory))?.name ||
+      selectedCategory ||
       "";
 
   const grouped =
@@ -62,7 +64,6 @@ export default function Services({
             }))
             .filter((g) => g.list.length > 0);
 
-  // ===== MULTI SELECT LOGIC =====
   const selectedServices = form.services || [];
   const isServiceSelected = (name) =>
     selectedServices.some((x) => x.name === name);
@@ -79,9 +80,11 @@ export default function Services({
     setForm({
       ...form,
       services: newServices,
-      // Purana code na tute isliye ye bhi update rakh rahe hai
       service: newServices.map((x) => x.name).join(", "),
       price: total,
+      // Agar pehle package laga tha toh usko hata do
+      isBridalPackage: false,
+      packageCategory: "",
     });
     setBookingError("");
     if (!exists) {
@@ -116,9 +119,9 @@ export default function Services({
               return (
                 <button
                   key={c.id}
-                  onClick={() =>
-                    setSelectedCategory(isActive ? "" : String(c.id))
-                  }
+                  // ===== FIX - Dobara click pe "" nahi hoga, wahi category rahegi =====
+                  // Dusri pe click karoge toh purani hat ke nayi aa jayegi
+                  onClick={() => setSelectedCategory(String(c.id))}
                   className="shrink-0 w-[20%] md:w-[120px] snap-start flex flex-col items-center px-[2px]"
                 >
                   <img
@@ -157,7 +160,6 @@ export default function Services({
           </div>
         )}
 
-        {/* ===== SELECTED KA BAR - KITNI SELECT HUI DIKHEGA ===== */}
         {selectedServices.length > 0 && (
           <div className="sticky top-2 z-10 bg-[#141010] text-white rounded-xl px-3 py-2.5 flex items-center justify-between mb-3 shadow-lg">
             <span className="text-[12px] font-bold">
@@ -186,7 +188,9 @@ export default function Services({
           </h3>
           {liveServices.length > 0 && (
             <span className="text-[11px] text-gray-500">
-              {liveServices.length} services
+              {hasSelected
+                ? `${filteredServices.length} services`
+                : `${liveServices.length} services`}
             </span>
           )}
         </div>
@@ -207,10 +211,12 @@ export default function Services({
               dusri category dekh lo.
             </p>
             <button
-              onClick={() => setSelectedCategory("")}
+              onClick={() =>
+                setSelectedCategory(String(categories[0]?.id || ""))
+              }
               className="mt-4 bg-black text-white text-[12px] font-bold px-5 py-2.5 rounded-full"
             >
-              ← All Services Dekho
+              ← First Category Dekho
             </button>
           </div>
         )}

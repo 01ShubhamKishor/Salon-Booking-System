@@ -7,7 +7,6 @@ export default function GallaryTab() {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState("");
   const [showAddPopup, setShowAddPopup] = useState(false);
   const [deletePhoto, setDeletePhoto] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -24,6 +23,15 @@ export default function GallaryTab() {
   useEffect(() => {
     loadPhotos();
   }, []);
+
+  // Popup open ho toh background scroll band
+  useEffect(() => {
+    if (showAddPopup) document.body.style.overflow = "hidden";
+    else document.body.style.overflow = "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showAddPopup]);
 
   const onSelect = (e) => {
     const f = e.target.files[0];
@@ -49,7 +57,9 @@ export default function GallaryTab() {
         upRes.data.imgUrl ||
         upRes.data.image ||
         upRes.data.imageUrl ||
-        upRes.data.url;
+        upRes.data.url ||
+        upRes.data.secure_url ||
+        upRes.data?.data?.url;
       if (!url) {
         setLoading(false);
         return;
@@ -97,8 +107,6 @@ export default function GallaryTab() {
   const filtered = photos.filter((p) => {
     if (filter === "ACTIVE" && !p.active) return false;
     if (filter === "INACTIVE" && p.active) return false;
-    if (search && !p.url.toLowerCase().includes(search.toLowerCase()))
-      return false;
     return true;
   });
 
@@ -124,7 +132,7 @@ export default function GallaryTab() {
         </div>
       </div>
 
-      {/* Filter + Search + Add Photo */}
+      {/* Filter + Add Photo - ❌ Search by URL HATA DIYA */}
       <div className="bg-white p-3 rounded-2xl shadow-sm flex flex-col md:flex-row gap-2">
         <div className="flex gap-1.5 flex-1">
           {["ALL", "ACTIVE", "INACTIVE"].map((f) => (
@@ -145,12 +153,6 @@ export default function GallaryTab() {
             </button>
           ))}
         </div>
-        <input
-          placeholder="Search by URL..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 p-2.5 bg-[#FAF6F0] rounded-full text-sm outline-none px-4"
-        />
         <button
           onClick={() => setShowAddPopup(true)}
           className="bg-black text-[#F5D67B] px-4 py-2 rounded-full font-bold text-sm whitespace-nowrap active:scale-95 transition"
@@ -177,7 +179,7 @@ export default function GallaryTab() {
             <div className="relative">
               <img
                 src={p.url}
-                className="w-full h-[160px] md:h-[180px] object-cover"
+                className="w-full h-[140px] md:h-[180px] object-cover"
                 loading="lazy"
               />
               <span
@@ -280,16 +282,28 @@ export default function GallaryTab() {
               className="hidden"
             />
 
-            {preview ? (
-              <img
-                src={preview}
-                className="w-full h-[240px] object-cover rounded-2xl mt-3"
-              />
-            ) : (
-              <div className="w-full h-[140px] bg-gray-50 rounded-2xl mt-3 flex items-center justify-center text-gray-300 text-sm">
-                Preview will appear here
-              </div>
-            )}
+            {/* ✅ Preview + Loader */}
+            <div className="relative mt-3">
+              {preview ? (
+                <img
+                  src={preview}
+                  className="w-full h-[240px] object-cover rounded-2xl"
+                />
+              ) : (
+                <div className="w-full h-[140px] bg-gray-50 rounded-2xl flex items-center justify-center text-gray-300 text-sm">
+                  Preview will appear here
+                </div>
+              )}
+
+              {/* ✅ LOADER - Jab tak photo upload ho rahi hai */}
+              {loading && (
+                <div className="absolute inset-0 bg-white/80 backdrop-blur-[1px] rounded-2xl flex flex-col items-center justify-center gap-2 z-10">
+                  <div className="w-10 h-10 border-[3px] border-gray-200 border-t-black rounded-full animate-spin" />
+                  <p className="text-sm font-bold">Uploading...</p>
+                  <p className="text-[11px] text-gray-400">Please wait</p>
+                </div>
+              )}
+            </div>
 
             <div className="flex gap-2 mt-4">
               <button
@@ -301,23 +315,30 @@ export default function GallaryTab() {
               <button
                 onClick={onUpload}
                 disabled={loading || !file}
-                className="flex-[2] bg-black text-[#F5D67B] py-3 rounded-xl font-bold text-sm disabled:opacity-50"
+                className="flex-[2] bg-black text-[#F5D67B] py-3 rounded-xl font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                {loading ? "Uploading..." : "+ Add to Gallery"}
+                {loading ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-[#F5D67B]/30 border-t-[#F5D67B] rounded-full animate-spin" />
+                    Uploading...
+                  </>
+                ) : (
+                  "+ Add to Gallery"
+                )}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* DELETE CONFIRM POPUP - No Image */}
+      {/* DELETE CONFIRM POPUP */}
       {deletePhoto && (
         <div
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-4"
           onClick={() => !deleting && setDeletePhoto(null)}
         >
           <div
-            className="bg-white w-full md:max-w-[400px] rounded-t-[24px] md:rounded-[24px] p-5 shadow-2xl text-center"
+            className="bg-white w-full md:max-w-100 rounded-t-3xl md:rounded-3xl p-5 shadow-2xl text-center"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto text-2xl">

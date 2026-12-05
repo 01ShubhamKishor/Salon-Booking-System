@@ -5,6 +5,8 @@ import { authApi } from "./api/authApi";
 import LoginPage from "./components/LoginPage";
 import EditBookingPage from "./components/EditBookingPage";
 import AdminDashboard from "./components/AdminDashboard";
+// ✅ FIX - Alag wali ViewBookingPage.jsx ko import karo, App.jsx me duplicate mat banao
+import ViewBookingPage from "./components/ViewBookingPage";
 import Header from "./HomePage/Header";
 import Hero from "./HomePage/Hero";
 import Services from "./HomePage/Services";
@@ -15,23 +17,7 @@ import Footer from "./HomePage/Footer";
 import DeleteModal from "./HomePage/DeleteModal";
 import { REVIEWS } from "./HomePage/constants";
 
-function ViewBookingPage({ booking, onBack }) {
-  if (!booking) return null;
-  return (
-    <div className="bg-white rounded-[20px] p-6 mt-4">
-      <button onClick={onBack} className="text-sm font-bold">
-        ← Back
-      </button>
-      <h2 className="font-bold text-xl mt-2">{booking.customerName}</h2>
-      <p className="text-sm text-gray-500 mt-1">
-        {booking.service} • ₹{booking.price} • {booking.date} • {booking.time}
-      </p>
-      <p className="text-sm mt-1">
-        Phone: {booking.phone} • Status: {booking.status}
-      </p>
-    </div>
-  );
-}
+// ❌ Yaha pe jo pehle function ViewBookingPage() tha, wo poora HATA DIYA hai
 
 export default function App() {
   const [bookings, setBookings] = useState([]);
@@ -48,7 +34,7 @@ export default function App() {
   const [galleryPhotos, setGalleryPhotos] = useState([]);
   const [liveServices, setLiveServices] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState("ALL");
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [bookingError, setBookingError] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
@@ -58,10 +44,13 @@ export default function App() {
     customerName: "",
     phone: "",
     service: "",
+    services: [],
     price: 0,
     date: "",
     time: "",
     status: "PENDING",
+    isBridalPackage: false,
+    packageCategory: "",
   });
 
   const load = async () => {
@@ -88,32 +77,30 @@ export default function App() {
       const s = await bookingApi.getActiveServices();
       const list = s.data || [];
       setLiveServices(list);
-      if (list.length > 0)
-        setForm((prev) => ({
-          ...prev,
-          service: prev.service || list[0].name,
-          price: prev.price || list[0].price,
-        }));
     } catch (e) {
       console.log("Services load error:", e);
     }
-    // ===== CATEGORY LOAD - FIXED WITH FALLBACK =====
     try {
       const c = await categoryApi.getActive();
       console.log("Category Active Response:", c.data);
+      let cats = [];
       if (c.data && c.data.length > 0) {
-        setCategories(c.data);
+        cats = c.data;
       } else {
-        console.log("Active khaali hai, saari category la raha hu...");
         const all = await categoryApi.getAll();
-        console.log("Category All Response:", all.data);
-        setCategories((all.data || []).filter((x) => x.active !== false));
+        cats = (all.data || []).filter((x) => x.active !== false);
+      }
+      setCategories(cats);
+      if (cats.length > 0) {
+        setSelectedCategory(String(cats[0].id));
       }
     } catch (e) {
       console.log("Category load error:", e);
       try {
         const all = await categoryApi.getAll();
-        setCategories(all.data || []);
+        const cats = all.data || [];
+        setCategories(cats);
+        if (cats.length > 0) setSelectedCategory(String(cats[0].id));
       } catch {}
     }
   };
@@ -165,7 +152,18 @@ export default function App() {
       await bookingApi.create({ ...form, id: null });
       toast.success("Booking Done! See you at Divya Makeover ✨");
       setBookingError("");
-      setForm({ ...form, customerName: "", phone: "", date: "", time: "" });
+      setForm({
+        ...form,
+        customerName: "",
+        phone: "",
+        date: "",
+        time: "",
+        services: [],
+        service: "",
+        price: 0,
+        isBridalPackage: false,
+        packageCategory: "",
+      });
       if (isAdmin) load();
     } catch (err) {
       const backendMsg =
@@ -212,11 +210,27 @@ export default function App() {
     setDeleteLoading(false);
   };
 
-  const view = async (id) => {
-    try {
-      const r = await bookingApi.getById(id);
-      setViewBooking(r.data);
+  // ✅ FIX - BookingTab se pura object (b) aata hai
+  const view = async (bookingOrId) => {
+    if (bookingOrId && typeof bookingOrId === "object") {
+      setViewBooking(bookingOrId);
       setTab("view");
+      return;
+    }
+    const local = bookings.find((b) => String(b.id) === String(bookingOrId));
+    if (local) {
+      setViewBooking(local);
+      setTab("view");
+      return;
+    }
+    try {
+      const r = await bookingApi.getById(bookingOrId);
+      if (r.data) {
+        setViewBooking(r.data);
+        setTab("view");
+      } else {
+        toast.error("Booking not found");
+      }
     } catch {
       toast.error("Booking not found");
     }
@@ -298,10 +312,11 @@ export default function App() {
   const todayBookings = bookings.filter((b) => b.date === todayStr);
   const earning = useMemo(
     () =>
-      bookings
+      todayBookings
         .filter((b) => b.status !== "CANCELLED")
         .reduce((s, b) => s + (Number(b.price) || 0), 0),
-    [bookings],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [bookings, todayStr],
   );
   const filtered = bookings.filter(
     (b) =>
@@ -355,7 +370,7 @@ export default function App() {
         )}
         {tab === "home" && (
           <>
-            <Hero />
+            <Hero liveServices={liveServices} categories={categories} />
             <Services
               liveServices={liveServices}
               categories={categories}
@@ -373,8 +388,9 @@ export default function App() {
               loading={loading}
               bookingError={bookingError}
               setBookingError={setBookingError}
-              liveServices={liveServices}
               todayStr={todayStr}
+              liveServices={liveServices}
+              categories={categories}
             />
             <Reviews
               visibleReviews={visibleReviews}

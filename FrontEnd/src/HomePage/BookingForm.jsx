@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCalendarCheck,
@@ -18,19 +19,65 @@ export default function BookingForm({
   bookingError,
   setBookingError,
   liveServices,
+  categories = [],
   todayStr,
 }) {
-  // ===== MULTI SELECT =====
   const selectedServices = form.services || [];
-  const totalPrice =
+  const isPackage = form.isBridalPackage || false;
+
+  // ===== BRIDAL HAI YA NAHI - Package ho ya ek bhi Bridal service ho =====
+  const hasBridalService = selectedServices.some((x) =>
+    String(x.name || "")
+      .toLowerCase()
+      .includes("bridal"),
+  );
+  const isBridal = isPackage || hasBridalService;
+
+  const normalTotal =
     selectedServices.length > 0
       ? selectedServices.reduce((sum, x) => sum + Number(x.price || 0), 0)
       : Number(form.price || 0);
+  const totalPrice = isPackage ? Math.round(normalTotal * 0.75) : normalTotal;
 
   const serviceNames =
     selectedServices.length > 0
       ? selectedServices.map((x) => x.name).join(", ")
       : form.service || "";
+
+  // ===== HERO SE BRIDAL CLICK SUNO =====
+  useEffect(() => {
+    const applyBridal = (payload) => {
+      if (!payload) return;
+      setForm((prev) => ({
+        ...prev,
+        services: payload.services,
+        service: payload.service,
+        price: payload.price,
+        isBridalPackage: true,
+        packageCategory: payload.packageCategory,
+      }));
+      setBookingError("");
+    };
+
+    const saved = localStorage.getItem("bridal_package");
+    if (saved) {
+      try {
+        applyBridal(JSON.parse(saved));
+        localStorage.removeItem("bridal_package");
+      } catch {}
+    }
+
+    const handler = (e) => applyBridal(e.detail);
+    window.addEventListener("book-bridal", handler);
+    return () => window.removeEventListener("book-bridal", handler);
+  }, []);
+
+  // ===== BRIDAL SELECT HOTE HI PURANA TIME POPUP HATA DO =====
+  useEffect(() => {
+    if (isBridal && form.time && form.time >= "10:00" && form.time <= "23:00") {
+      setBookingError("");
+    }
+  }, [isBridal]);
 
   const removeService = (name) => {
     const newServices = selectedServices.filter((x) => x.name !== name);
@@ -40,6 +87,8 @@ export default function BookingForm({
       services: newServices,
       service: newServices.map((x) => x.name).join(", "),
       price: total,
+      isBridalPackage: false,
+      packageCategory: "",
     });
   };
 
@@ -58,8 +107,57 @@ export default function BookingForm({
       services: newServices,
       service: newServices.map((x) => x.name).join(", "),
       price: total,
+      isBridalPackage: false,
+      packageCategory: "",
     });
     setBookingError("");
+  };
+
+  const removePackage = () => {
+    setForm({
+      ...form,
+      services: [],
+      service: "",
+      price: 0,
+      isBridalPackage: false,
+      packageCategory: "",
+    });
+  };
+
+  // ===== TIME - Normal 10-5, Bridal 10-11 (raat) =====
+  const handleTimeChange = (value) => {
+    if (!value) {
+      setForm({ ...form, time: "" });
+      setBookingError("");
+      return;
+    }
+
+    setForm({ ...form, time: value });
+
+    // Bridal hai toh popup mat dikhao - 10 AM se 11 PM tak allowed
+    if (isBridal) {
+      if (value < "10:00" || value > "23:00") {
+        setBookingError({
+          title: "Bridal Time 10 AM - 11 PM Hai",
+          desc: `Aapne ${value} select kiya hai. Bridal booking 10 AM se 11 PM tak hoti hai.`,
+          tips: ["10 AM - 11 PM", "Bridal Booking"],
+        });
+      } else {
+        setBookingError("");
+      }
+      return;
+    }
+
+    // Normal booking - 10 AM se 5 PM tak
+    if (value < "10:00" || value > "17:00") {
+      setBookingError({
+        title: "Parlour Time 10 AM - 5 PM Hai",
+        desc: `Aapne ${value} select kiya hai, jo parlour time se bahar hai. Is time pe sirf Bridal Booking hoti hai. Agar aapki Bridal Booking hai tabhi book kare, warna 10 AM - 5 PM ke beech ka time select kare.`,
+        tips: ["10 AM - 5 PM", "Bridal Booking Only"],
+      });
+    } else {
+      setBookingError("");
+    }
   };
 
   return (
@@ -82,7 +180,8 @@ export default function BookingForm({
           <li>✓ Expert Beautician</li>
           <li>✓ Pay After Service</li>
           <li>✓ Free Cancellation</li>
-          <li>✓ Parlour Time: 11 AM - 5 PM</li>
+          <li>✓ Parlour Time: 10 AM - 5 PM</li>
+          <li>👰 Bridal Time: 10 AM - 11 PM</li>
         </ul>
         <div className="mt-5 flex gap-2 flex-wrap">
           <a
@@ -103,7 +202,7 @@ export default function BookingForm({
           </a>
         </div>
         <p className="mt-5 text-xs text-white/50 flex items-center gap-1.5">
-          <FontAwesomeIcon icon={faLocationDot} /> Hazaribag, Jharkhand - 11 AM
+          <FontAwesomeIcon icon={faLocationDot} /> Hazaribag, Jharkhand - 10 AM
           - 5 PM
         </p>
       </div>
@@ -135,7 +234,7 @@ export default function BookingForm({
                 <p className="text-[12px] text-red-700 leading-relaxed mt-0.5">
                   {bookingError.desc}
                 </p>
-                {bookingError.tips.length > 0 && (
+                {bookingError.tips && bookingError.tips.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-2.5">
                     {bookingError.tips.map((t) => (
                       <span
@@ -149,22 +248,23 @@ export default function BookingForm({
                 )}
                 <div className="flex gap-2 mt-3">
                   <a
-                    href={`${WHATSAPP_LINK}?text=${encodeURIComponent(`Hi, I am facing issue with my booking. Number: ${form.phone}, Service: ${serviceNames}, Date: ${form.date}`)}`}
+                    href={`${WHATSAPP_LINK}?text=${encodeURIComponent(`Hi, I want Bridal Booking. Number: ${form.phone}, Service: ${serviceNames}, Date: ${form.date}, Time: ${form.time}`)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="bg-green-500 text-white text-[11px] px-3 py-2 rounded-full font-bold flex items-center gap-1"
                   >
-                    <FontAwesomeIcon icon={faWhatsapp} /> Chat on WhatsApp
+                    <FontAwesomeIcon icon={faWhatsapp} /> Bridal Hai - WhatsApp
+                    Kare
                   </a>
                   <button
                     type="button"
                     onClick={() => {
                       setBookingError("");
-                      setForm({ ...form, date: "", time: "" });
+                      setForm({ ...form, time: "" });
                     }}
                     className="bg-black text-white text-[11px] px-3 py-2 rounded-full font-bold"
                   >
-                    Try Another Date
+                    10 AM - 5 PM Select Kare
                   </button>
                 </div>
               </div>
@@ -191,7 +291,32 @@ export default function BookingForm({
           required
         />
 
-        {/* ===== SELECTED SERVICES - MULTI ===== */}
+        {isPackage && (
+          <div className="bg-[#FFF8E6] border border-[#C9A24B] rounded-xl p-3 flex items-center justify-between">
+            <p className="text-[13px] font-bold text-[#8a6d1a]">
+              {form.packageCategory === "Bridal Premium" ? "👑" : "👰"}{" "}
+              {form.packageCategory} Package Applied - 25% OFF
+            </p>
+            <button
+              type="button"
+              onClick={removePackage}
+              className="text-[11px] bg-black text-white px-3 py-1.5 rounded-full font-bold"
+            >
+              Remove
+            </button>
+          </div>
+        )}
+
+        {/* Ek bhi Bridal service hai toh ye dikhao */}
+        {hasBridalService && !isPackage && (
+          <div className="bg-purple-50 border border-purple-200 rounded-xl p-3">
+            <p className="text-[13px] font-bold text-purple-800">
+              👰 Bridal Service Selected - Raat 11 PM tak book kar sakte hai,
+              popup nahi aayega
+            </p>
+          </div>
+        )}
+
         <div>
           <label className="text-[11px] font-bold text-gray-400">
             SELECTED SERVICES ({selectedServices.length})
@@ -199,7 +324,7 @@ export default function BookingForm({
           <div className="w-full p-3 bg-[#FAF6F0] border border-[#E8DDC8] rounded-xl min-h-[52px]">
             {selectedServices.length === 0 ? (
               <p className="text-[13px] text-gray-400">
-                Upar se ADD dabake service select karo
+                Press ADD above to select a service
               </p>
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -226,7 +351,7 @@ export default function BookingForm({
             value=""
             onChange={(e) => addServiceFromDropdown(e.target.value)}
           >
-            <option value="">+ Yaha se bhi Service Add karo</option>
+            <option value="">+ Add Service From Here</option>
             {liveServices.map((s) => (
               <option
                 key={s.id || s.name}
@@ -245,11 +370,18 @@ export default function BookingForm({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="text-[11px] font-bold text-gray-400">
-              TOTAL PAY
+              TOTAL PAY{" "}
+              {isPackage && (
+                <span className="text-green-600">(25% OFF APPLIED)</span>
+              )}
             </label>
             <input
               className="w-full p-3.5 bg-[#141010] text-[#F5D67B] rounded-xl font-bold"
-              value={"₹ " + totalPrice}
+              value={
+                isPackage
+                  ? `₹ ${totalPrice}  (₹${normalTotal} - 25%)`
+                  : "₹ " + totalPrice
+              }
               readOnly
             />
           </div>
@@ -271,18 +403,16 @@ export default function BookingForm({
           </div>
           <div>
             <label className="text-[11px] font-bold text-gray-400">
-              TIME * (11 AM - 5 PM)
+              TIME * {isBridal ? "(10 AM - 11 PM - Bridal)" : "(10 AM - 5 PM)"}
             </label>
             <input
               type="time"
-              min="11:00"
-              max="17:00"
+              step="1800"
+              min="10:00"
+              max={isBridal ? "23:00" : "17:00"}
               className="w-full p-3.5 bg-[#FAF6F0] border rounded-xl text-sm"
               value={form.time}
-              onChange={(e) => {
-                setForm({ ...form, time: e.target.value });
-                setBookingError("");
-              }}
+              onChange={(e) => handleTimeChange(e.target.value)}
               required
             />
           </div>
@@ -295,13 +425,13 @@ export default function BookingForm({
           {loading
             ? "Booking in progress..."
             : selectedServices.length === 0
-              ? "Pehle Service Select Karo"
+              ? "Select a Service First"
               : `Confirm Booking - ${selectedServices.length} Services - ₹${totalPrice}`}{" "}
           <FontAwesomeIcon icon={faArrowRight} />
         </button>
         <p className="text-center text-[11px] text-gray-400">
-          Pay at Parlour • Parlour Time 11 AM - 5 PM • We will call you to
-          confirm
+          Pay at Parlour • Parlour Time 10 AM - 5 PM • Bridal Time 10 AM - 11 PM
+          • We will call you to confirm
         </p>
       </div>
     </form>
