@@ -29,14 +29,14 @@ export default function LoginPage({
       </p>
       <input
         type="text"
-        placeholder="Username - divya"
+        placeholder="Username"
         value={userName}
         onChange={(e) => setUserName(e.target.value)}
         className="w-full mt-4 p-3.5 bg-[#FAF6F0] border rounded-xl outline-none"
       />
       <input
         type="password"
-        placeholder="Password - divya123"
+        placeholder="Password"
         value={pass}
         onChange={(e) => setPass(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && login()}

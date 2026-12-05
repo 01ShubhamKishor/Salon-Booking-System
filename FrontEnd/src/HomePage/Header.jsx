@@ -60,7 +60,7 @@ export default function Header({
               className={`px-3 md:px-4 py-2 rounded-full text-[12px] md:text-[13px] font-semibold flex items-center gap-1 ${tab === "admin" ? "bg-black text-white" : "bg-white border"}`}
             >
               <FontAwesomeIcon icon={faLock} size="xs" /> <span>Admin</span>{" "}
-              {isAdmin && `(${bookings.length})`}
+              {isAdmin}
             </button>
             {isAdmin && (
               <button

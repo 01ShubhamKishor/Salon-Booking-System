@@ -39,7 +39,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("ALL");
   const [isAdmin, setIsAdmin] = useState(!!localStorage.getItem("token"));
-  const [userName, setUserName] = useState("divya");
+  const [userName, setUserName] = useState();
   const [pass, setPass] = useState("");
   const [loading, setLoading] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);

@@ -14,8 +14,10 @@ api.interceptors.request.use((config) => {
 
 // ======== AUTH ========
 export const authApi = {
-  login: (username, password) => api.post("/auth/login", { username, password }),
-  register: (data) => api.post("/auth/register", data),
+  // Backend me field userName hai - N bada, isliye userName hi bhej rahe hai
+  // Swagger: POST /api/auth/login
+  login: (userName, password) => api.post("/auth/login", { userName, password }),
+  register: (userName, password) => api.post("/auth/register", { userName, password }),
 };
 
 // ======== CATEGORY ========
@@ -24,9 +26,6 @@ export const categoryApi = {
   getActive: () => api.get("/categories/active"),
   getById: (id) => api.get(`/categories/${id}`),
   create: (data) => api.post("/categories", data),
-  // NOTE: Backend me PUT /categories/{id} hai hi nahi, sirf toggle hai
-  // Isliye update ke liye hum delete + create nahi karenge, toggle hi use karenge
-  // Agar update chahiye to backend me add karna padega - neeche bataya hai
   update: (id, data) => api.put(`/categories/${id}`, data),
   toggle: (id) => api.put(`/categories/${id}/toggle`),
   delete: (id) => api.delete(`/categories/${id}`),
@@ -45,7 +44,6 @@ export const bookingApi = {
 
   // ===== HOME =====
   getGallery: () => api.get("/gallery/active"),
-  // Backend me /services/active hai hi nahi, isliye /services se laake frontend me filter karenge
   getActiveServices: () => api.get("/services"),
 
   // ===== GALLERY - ADMIN =====
@@ -64,7 +62,6 @@ export const bookingApi = {
   deleteCategory: (id) => api.delete(`/categories/${id}`),
 
   // ===== SERVICE - ADMIN =====
-  // Admin ke liye /services/admin/all hai
   getAllServicesAdmin: () => api.get("/services/admin/all"),
   getAllServices: () => api.get("/services"),
   createService: (data) => api.post("/services", data),
