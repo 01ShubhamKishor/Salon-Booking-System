@@ -108,18 +108,24 @@ export default function Services({
 
         {categories.length > 0 && (
           <div
-            className="flex flex-nowrap overflow-x-auto py-2 mb-2 snap-x snap-mandatory pl-0 pr-0 gap-2 md:gap-5 md:px-2 md:py-3"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            // ✅ GAP FIX - pl-4 se left me gap, scrollPadding se snap pe bhi gap rahega
+            className="flex flex-nowrap overflow-x-auto py-2 mb-2 snap-x snap-mandatory pl-4 pr-4 gap-2 md:gap-5 md:px-2 md:py-3"
+            style={{
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
+              scrollPaddingLeft: 16,
+            }}
           >
-            {categories.map((c) => {
+            {categories.map((c, idx) => {
               const count = getCount(c);
               const isActive = String(selectedCategory) === String(c.id);
               return (
                 <button
                   key={c.id}
                   onClick={() => setSelectedCategory(String(c.id))}
-                  // ✅ FIX - Sirf pehle wale circle ko left se margin
-                  className="shrink-0 w-[20%] md:w-[120px] snap-start flex flex-col items-center px-0 md:px-2 first:ml-3 md:first:ml-0"
+                  // ✅ Pehle wale ko alag se margin - Tailwind first: pe depend nahi
+                  style={{ marginLeft: idx === 0 ? 4 : 0 }}
+                  className="shrink-0 w-[20%] md:w-[120px] snap-start flex flex-col items-center px-0 md:px-2"
                 >
                   <img
                     src={
