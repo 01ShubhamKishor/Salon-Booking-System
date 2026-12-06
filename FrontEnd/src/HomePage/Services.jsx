@@ -22,7 +22,6 @@ export default function Services({
     s.category?.name ??
     (typeof s.category === "string" ? s.category : null);
 
-  // ===== FIX - selectedCategory ab hamesha ID hoga, "" matlab kuch select nahi =====
   const hasSelected =
     selectedCategory && selectedCategory !== "ALL" && selectedCategory !== "";
 
@@ -82,7 +81,6 @@ export default function Services({
       services: newServices,
       service: newServices.map((x) => x.name).join(", "),
       price: total,
-      // Agar pehle package laga tha toh usko hata do
       isBridalPackage: false,
       packageCategory: "",
     });
@@ -110,7 +108,6 @@ export default function Services({
 
         {categories.length > 0 && (
           <div
-            // ✅ STARTING PADDING HATA DIYA - pl-0 kar diya
             className="flex flex-nowrap overflow-x-auto py-2 mb-2 snap-x snap-mandatory pl-0 pr-0 gap-2 md:gap-5 md:px-2 md:py-3"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
@@ -120,17 +117,15 @@ export default function Services({
               return (
                 <button
                   key={c.id}
-                  // ===== FIX - Dobara click pe "" nahi hoga, wahi category rahegi =====
-                  // Dusri pe click karoge toh purani hat ke nayi aa jayegi
                   onClick={() => setSelectedCategory(String(c.id))}
-                  className="shrink-0 w-[20%] md:w-[120px] snap-start flex flex-col items-center px-0 md:px-2"
+                  // ✅ FIX - Sirf pehle wale circle ko left se margin
+                  className="shrink-0 w-[20%] md:w-[120px] snap-start flex flex-col items-center px-0 md:px-2 first:ml-3 md:first:ml-0"
                 >
                   <img
                     src={
                       c.image ||
                       "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=200&q=80"
                     }
-                    // ✅ MOBILE BADA - 57px se 62px, DESKTOP same 110px
                     className={`w-[62px] h-[62px] md:w-[110px] md:h-[110px] rounded-full object-cover object-top shadow-sm transition ${
                       isActive
                         ? "ring-2 ring-[#C9A24B] ring-offset-2 scale-[1.05]"
