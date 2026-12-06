@@ -80,8 +80,12 @@ export default function Hero({
   const showBridal = bridalServices.length > 0;
   const showPremium = bridalPremiumServices.length > 0;
 
+  // ✅ FIX - Fake 9999 hata diya. Bridal hai tabhi card dikhega, nahi toh kuch nahi
+  const showBridalCard = showBridal || showPremium;
+
   const handleBridalClick = (e) => {
     e.preventDefault();
+    if (!showBridalCard) return;
     const list = showBridal ? bridalServices : bridalPremiumServices;
     const categoryName = showBridal ? "Bridal" : "Bridal Premium";
     const total = list.reduce((sum, x) => sum + Number(x.price || 0), 0);
@@ -93,10 +97,8 @@ export default function Hero({
       packageCategory: categoryName,
     };
 
-    // 1. Agar App.jsx me onBookBridal diya hai toh woh bhi chalega
     if (onBookBridal) onBookBridal(list, categoryName);
 
-    // 2. App.jsx pe depend kiye bina - direct signal bhejo
     localStorage.setItem("bridal_package", JSON.stringify(payload));
     window.dispatchEvent(new CustomEvent("book-bridal", { detail: payload }));
 
@@ -190,56 +192,59 @@ export default function Hero({
             src="https://images.unsplash.com/photo-1560066984-138dadb4c035?w=900&q=80"
             className="absolute inset-0 w-full h-full object-cover"
           />
-          <button
-            type="button"
-            onClick={handleBridalClick}
-            className="absolute bottom-3 left-3 right-3 md:right-auto bg-white/95 text-black rounded-2xl px-4 py-3 flex items-center gap-3 shadow-xl text-left cursor-pointer"
-          >
-            <div className="w-10 h-10 bg-[#FAF6F0] rounded-full flex items-center justify-center shrink-0">
-              <FontAwesomeIcon icon={faCrown} className="text-[#C9A24B]" />
-            </div>
-            <div>
-              <p className="text-[10px] text-gray-400 leading-none">
-                {showPremium && !showBridal
-                  ? "BRIDAL PREMIUM PACKAGE"
-                  : "BRIDAL PACKAGE"}
-              </p>
-              <p className="font-bold text-sm">
-                {showBridal ? (
-                  <>
-                    ₹{bridalDiscounted.toLocaleString("en-IN")}{" "}
-                    <s className="text-gray-400 font-normal">
-                      ₹{bridalTotal.toLocaleString("en-IN")}
-                    </s>{" "}
-                    <span className="text-green-600 text-[11px]">25% OFF</span>
-                  </>
-                ) : showPremium ? (
-                  <>
-                    ₹{premiumDiscounted.toLocaleString("en-IN")}{" "}
-                    <s className="text-gray-400 font-normal">
-                      ₹{premiumTotal.toLocaleString("en-IN")}
-                    </s>{" "}
-                    <span className="text-green-600 text-[11px]">25% OFF</span>
-                  </>
-                ) : (
-                  <>
-                    ₹9,999 <s className="text-gray-400 font-normal">₹14,999</s>{" "}
-                    <span className="text-green-600 text-[11px]">33% OFF</span>
-                  </>
+          {/* ✅ Sirf tab dikhega jab sach me Bridal service backend se aayi ho */}
+          {showBridalCard && (
+            <button
+              type="button"
+              onClick={handleBridalClick}
+              className="absolute bottom-3 left-3 right-3 md:right-auto bg-white/95 text-black rounded-2xl px-4 py-3 flex items-center gap-3 shadow-xl text-left cursor-pointer"
+            >
+              <div className="w-10 h-10 bg-[#FAF6F0] rounded-full flex items-center justify-center shrink-0">
+                <FontAwesomeIcon icon={faCrown} className="text-[#C9A24B]" />
+              </div>
+              <div>
+                <p className="text-[10px] text-gray-400 leading-none">
+                  {showPremium && !showBridal
+                    ? "BRIDAL PREMIUM PACKAGE"
+                    : "BRIDAL PACKAGE"}
+                </p>
+                <p className="font-bold text-sm">
+                  {showBridal ? (
+                    <>
+                      ₹{bridalDiscounted.toLocaleString("en-IN")}{" "}
+                      <s className="text-gray-400 font-normal">
+                        ₹{bridalTotal.toLocaleString("en-IN")}
+                      </s>{" "}
+                      <span className="text-green-600 text-[11px]">
+                        25% OFF
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      ₹{premiumDiscounted.toLocaleString("en-IN")}{" "}
+                      <s className="text-gray-400 font-normal">
+                        ₹{premiumTotal.toLocaleString("en-IN")}
+                      </s>{" "}
+                      <span className="text-green-600 text-[11px]">
+                        25% OFF
+                      </span>
+                    </>
+                  )}
+                </p>
+                {showBridal && (
+                  <p className="text-[10px] text-gray-500">
+                    {bridalServices.length} Services Included • Tap to Book
+                  </p>
                 )}
-              </p>
-              {showBridal && (
-                <p className="text-[10px] text-gray-500">
-                  {bridalServices.length} Services Included • Tap to Book
-                </p>
-              )}
-              {!showBridal && showPremium && (
-                <p className="text-[10px] text-gray-500">
-                  {bridalPremiumServices.length} Services Included • Tap to Book
-                </p>
-              )}
-            </div>
-          </button>
+                {!showBridal && showPremium && (
+                  <p className="text-[10px] text-gray-500">
+                    {bridalPremiumServices.length} Services Included • Tap to
+                    Book
+                  </p>
+                )}
+              </div>
+            </button>
+          )}
         </div>
       </div>
       <div className="mt-3 md:mt-4 bg-[#C9A24B] text-black py-2.5 rounded-full overflow-hidden whitespace-nowrap text-[12px] md:text-[13px] font-bold tracking-wider">

@@ -98,7 +98,7 @@ export default function Header({
               className="w-full text-left px-4 py-3 rounded-xl font-bold text-sm bg-gray-50 flex justify-between"
             >
               <span>🔒 Admin</span>
-              {isAdmin && <span>({bookings.length})</span>}
+              {isAdmin}
             </button>
             <a
               href={CALL_LINK}
