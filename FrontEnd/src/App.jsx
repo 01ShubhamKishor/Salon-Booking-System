@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import toast from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 import { bookingApi, categoryApi } from "./api/bookingApi";
 import { authApi } from "./api/authApi";
 import LoginPage from "./components/LoginPage";
 import EditBookingPage from "./components/EditBookingPage";
 import AdminDashboard from "./components/AdminDashboard";
-// ✅ FIX - Alag wali ViewBookingPage.jsx ko import karo, App.jsx me duplicate mat banao
 import ViewBookingPage from "./components/ViewBookingPage";
 import Header from "./HomePage/Header";
 import Hero from "./HomePage/Hero";
@@ -16,8 +15,6 @@ import Reviews from "./HomePage/Reviews";
 import Footer from "./HomePage/Footer";
 import DeleteModal from "./HomePage/DeleteModal";
 import { REVIEWS } from "./HomePage/constants";
-
-// ❌ Yaha pe jo pehle function ViewBookingPage() tha, wo poora HATA DIYA hai
 
 export default function App() {
   const [bookings, setBookings] = useState([]);
@@ -40,6 +37,8 @@ export default function App() {
   const [deleteId, setDeleteId] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [feedbackPage, setFeedbackPage] = useState(0);
+  // ✅ NEW - Success popup ke liye
+  const [bookingSuccess, setBookingSuccess] = useState(null);
   const [form, setForm] = useState({
     customerName: "",
     phone: "",
@@ -150,7 +149,17 @@ export default function App() {
     setLoading(true);
     try {
       await bookingApi.create({ ...form, id: null });
-      toast.success("Booking Done! See you at Divya Makeover ✨");
+      // ✅ POPUP KE LIYE DATA SAVE KARO - form clear karne se PEHLE
+      setBookingSuccess({
+        name: form.customerName,
+        phone: form.phone,
+        service: form.service,
+        date: form.date,
+        time: form.time,
+        price: form.price,
+        services: form.services,
+      });
+
       setBookingError("");
       setForm({
         ...form,
@@ -210,7 +219,6 @@ export default function App() {
     setDeleteLoading(false);
   };
 
-  // ✅ FIX - BookingTab se pura object (b) aata hai
   const view = async (bookingOrId) => {
     if (bookingOrId && typeof bookingOrId === "object") {
       setViewBooking(bookingOrId);
@@ -330,6 +338,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen pb-10">
+      {/* ✅ Toast ke liye - agar main.jsx me nahi hai toh yaha chahiye */}
+      <Toaster position="top-center" toastOptions={{ duration: 3000 }} />
       <Header
         tab={tab}
         goHome={goHome}
@@ -391,6 +401,8 @@ export default function App() {
               todayStr={todayStr}
               liveServices={liveServices}
               categories={categories}
+              bookingSuccess={bookingSuccess}
+              setBookingSuccess={setBookingSuccess}
             />
             <Reviews
               visibleReviews={visibleReviews}

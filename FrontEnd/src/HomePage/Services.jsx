@@ -110,8 +110,8 @@ export default function Services({
 
         {categories.length > 0 && (
           <div
-            // ✅ STARTING ME MARGIN - pl-2 de diya, pehla circle chipkega nahi
-            className="flex flex-nowrap overflow-x-auto py-2 mb-2 snap-x snap-mandatory pl-2 pr-1 gap-2 md:gap-5 md:px-2 md:py-3"
+            // ✅ STARTING PADDING HATA DIYA - pl-0 kar diya
+            className="flex flex-nowrap overflow-x-auto py-2 mb-2 snap-x snap-mandatory pl-0 pr-0 gap-2 md:gap-5 md:px-2 md:py-3"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
             {categories.map((c) => {
@@ -123,15 +123,15 @@ export default function Services({
                   // ===== FIX - Dobara click pe "" nahi hoga, wahi category rahegi =====
                   // Dusri pe click karoge toh purani hat ke nayi aa jayegi
                   onClick={() => setSelectedCategory(String(c.id))}
-                  className="shrink-0 w-[20%] md:w-[120px] snap-start flex flex-col items-center px-[2px] md:px-2"
+                  className="shrink-0 w-[20%] md:w-[120px] snap-start flex flex-col items-center px-0 md:px-2"
                 >
                   <img
                     src={
                       c.image ||
                       "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=200&q=80"
                     }
-                    // ✅ MOBILE 5% BADA - 54px se 57px, DESKTOP same 110px
-                    className={`w-[57px] h-[57px] md:w-[110px] md:h-[110px] rounded-full object-cover object-top shadow-sm transition ${
+                    // ✅ MOBILE BADA - 57px se 62px, DESKTOP same 110px
+                    className={`w-[62px] h-[62px] md:w-[110px] md:h-[110px] rounded-full object-cover object-top shadow-sm transition ${
                       isActive
                         ? "ring-2 ring-[#C9A24B] ring-offset-2 scale-[1.05]"
                         : "border border-gray-200"
