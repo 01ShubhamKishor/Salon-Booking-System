@@ -21,19 +21,15 @@ public class BookingController {
         return ResponseEntity.status(201).body(result);
     }
 
-  
     @GetMapping
     public ResponseEntity<List<Booking>> getBooking(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String service,
             @RequestParam(required = false) String date) {
-
         List<Booking> bookings = bookingService.getBookingByFilter(status, service, date);
         return ResponseEntity.ok(bookings);
     }
 
-    // ✅  Kaun sa slot full hai, ye batayega
-    // URL: /api/booking/slots?date=2026-12-05
     @GetMapping("/slots")
     public ResponseEntity<List<String>> getBookedSlots(@RequestParam String date) {
         return ResponseEntity.ok(bookingService.getBookedSlots(date));
@@ -52,11 +48,13 @@ public class BookingController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Booking> updateBooking(@PathVariable Long id, @RequestBody Booking booking) {
-        return ResponseEntity.ok(bookingService.updateBooking(id, booking));
+        Booking updated = bookingService.updateBooking(id, booking);
+        return ResponseEntity.ok(updated);
     }
 
     @PutMapping("/{id}/status")
     public ResponseEntity<Booking> updateStatus(@PathVariable Long id, @RequestParam String status) {
-        return ResponseEntity.ok(bookingService.updateStatus(id, status));
+        Booking updated = bookingService.updateStatus(id, status);
+        return ResponseEntity.ok(updated);
     }
 }
