@@ -96,8 +96,8 @@ export default function Services({
 
   return (
     <div className="w-full bg-transparent">
-      <div className="w-full px-3 md:px-0">
-        <div className="flex justify-between items-center mt-4 md:mt-8 mb-3">
+      <div className="w-full px-3 md:px-6 lg:px-10">
+        <div className="flex justify-between items-center mt-4 md:mt-8 mb-3 md:px-2">
           <h3 className="text-[17px] md:text-[26px] font-bold text-black">
             Category
           </h3>
@@ -110,7 +110,8 @@ export default function Services({
 
         {categories.length > 0 && (
           <div
-            className="flex flex-nowrap overflow-x-auto py-2 mb-2 snap-x snap-mandatory md:pr-4"
+            // ✅ STARTING ME MARGIN - pl-2 de diya, pehla circle chipkega nahi
+            className="flex flex-nowrap overflow-x-auto py-2 mb-2 snap-x snap-mandatory pl-2 pr-1 gap-2 md:gap-5 md:px-2 md:py-3"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
             {categories.map((c) => {
@@ -122,14 +123,15 @@ export default function Services({
                   // ===== FIX - Dobara click pe "" nahi hoga, wahi category rahegi =====
                   // Dusri pe click karoge toh purani hat ke nayi aa jayegi
                   onClick={() => setSelectedCategory(String(c.id))}
-                  className="shrink-0 w-[20%] md:w-[120px] snap-start flex flex-col items-center px-[2px]"
+                  className="shrink-0 w-[20%] md:w-[120px] snap-start flex flex-col items-center px-[2px] md:px-2"
                 >
                   <img
                     src={
                       c.image ||
                       "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=200&q=80"
                     }
-                    className={`w-[54px] h-[54px] md:w-[110px] md:h-[110px] rounded-full object-cover object-top shadow-sm transition ${
+                    // ✅ MOBILE 5% BADA - 54px se 57px, DESKTOP same 110px
+                    className={`w-[57px] h-[57px] md:w-[110px] md:h-[110px] rounded-full object-cover object-top shadow-sm transition ${
                       isActive
                         ? "ring-2 ring-[#C9A24B] ring-offset-2 scale-[1.05]"
                         : "border border-gray-200"
@@ -161,7 +163,7 @@ export default function Services({
         )}
 
         {selectedServices.length > 0 && (
-          <div className="sticky top-2 z-10 bg-[#141010] text-white rounded-xl px-3 py-2.5 flex items-center justify-between mb-3 shadow-lg">
+          <div className="sticky top-2 z-10 bg-[#141010] text-white rounded-xl px-3 py-2.5 flex items-center justify-between mb-3 shadow-lg md:mx-2">
             <span className="text-[12px] font-bold">
               {selectedServices.length} Services Selected • ₹
               {selectedServices.reduce(
@@ -182,7 +184,7 @@ export default function Services({
           </div>
         )}
 
-        <div className="flex justify-between items-center mt-2 mb-2">
+        <div className="flex justify-between items-center mt-2 mb-2 md:px-2">
           <h3 className="text-[16px] md:text-[22px] font-bold text-black">
             Salon at Home Services
           </h3>
@@ -196,7 +198,7 @@ export default function Services({
         </div>
 
         {hasSelected && filteredServices.length === 0 && (
-          <div className="rounded-2xl p-6 md:p-8 text-center border border-dashed border-[#C9A24B] bg-[#FFF8F0] mb-4">
+          <div className="rounded-2xl p-6 md:p-8 text-center border border-dashed border-[#C9A24B] bg-[#FFF8F0] mb-4 md:mx-2">
             <div className="w-[52px] h-[52px] mx-auto rounded-full bg-[#C9A24B]/15 flex items-center justify-center">
               <FontAwesomeIcon
                 icon={faWandMagicSparkles}
@@ -222,7 +224,7 @@ export default function Services({
         )}
 
         {grouped.map((group) => (
-          <div key={group.name} className="mb-5">
+          <div key={group.name} className="mb-5 md:px-2">
             <div className="flex items-center justify-between py-2 border-b border-black/10 mb-2">
               <h4 className="text-[15px] md:text-[18px] font-bold">
                 {group.name}
